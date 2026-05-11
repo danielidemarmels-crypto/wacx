@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purple Ruler — Enrolment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@300..800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF6EE; --cream-2: #F2EDE2; --ink: #1B1B1F; --ink-soft: #46464D; --sub: #76767F; --line: #E5DFD2;
+  --aubergine: #3D1F4F; --aubergine-soft: #5C3D70; --terracotta: #B5664A; --terracotta-soft: #D6A48A;
+  --sage: #5C6D4F; --gold: #B89240;
+  --shadow: 0 1px 0 rgba(27,27,31,0.04), 0 12px 32px -16px rgba(27,27,31,0.16);
+  --shadow-lg: 0 2px 0 rgba(27,27,31,0.06), 0 24px 60px -20px rgba(27,27,31,0.24);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--cream); color: var(--ink); font-family: 'Manrope', sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.5; }
+body { background-image: radial-gradient(circle at 12% 8%, rgba(184,146,64,0.06), transparent 40%), radial-gradient(circle at 88% 92%, rgba(61,31,79,0.04), transparent 50%); min-height: 100vh; }
+.serif { font-family: 'Fraunces', serif; font-feature-settings: "ss01", "ss02"; }
+header.site { border-bottom: 1px solid var(--line); padding: 22px 48px; display: flex; align-items: center; justify-content: space-between; background: rgba(250,246,238,0.85); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 50; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark { width: 36px; height: 36px; background: var(--aubergine); color: var(--cream); display: grid; place-items: center; border-radius: 4px; font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 18px; }
+.brand-name { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+.brand-sub { color: var(--sub); font-size: 13px; margin-top: -2px; }
+.signin { font-size: 13px; color: var(--sub); }
+.signin strong { color: var(--ink); font-weight: 500; }
+.crumb { padding: 20px 48px 0; max-width: 1280px; margin: 0 auto; font-size: 13px; color: var(--sub); display: flex; align-items: center; gap: 8px; }
+.crumb a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.15s; cursor: pointer; }
+.crumb a:hover { border-bottom-color: var(--terracotta); }
+.crumb span.sep::before { content: "·"; color: var(--line); }
+.crumb .current { color: var(--ink); }
+main { padding: 60px 48px 80px; max-width: 1280px; margin: 0 auto; }
+.screen { display: none; animation: fadeUp 0.4s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.screen.active { display: block; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.editorial-title { font-family: 'Fraunces', serif; font-size: clamp(36px, 5vw, 64px); font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; max-width: 880px; margin-bottom: 20px; }
+.editorial-title em { font-style: italic; color: var(--aubergine); font-weight: 400; }
+.editorial-sub { font-size: 17px; color: var(--ink-soft); max-width: 640px; margin-bottom: 56px; line-height: 1.55; }
+.routes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.route { background: white; border: 1px solid var(--line); border-radius: 4px; padding: 40px 36px 32px; cursor: pointer; transition: transform 0.25s cubic-bezier(0.2,0.7,0.3,1), box-shadow 0.25s, border-color 0.2s; display: flex; flex-direction: column; min-height: 380px; position: relative; overflow: hidden; }
+.route:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--aubergine); }
+.route::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--aubergine), var(--terracotta)); opacity: 0; transition: opacity 0.25s; }
+.route:hover::before { opacity: 1; }
+.route-code { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--terracotta); font-weight: 600; margin-bottom: 14px; }
+.route-name { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 400; letter-spacing: -0.015em; line-height: 1.1; margin-bottom: 14px; }
+.route-desc { color: var(--ink-soft); margin-bottom: 24px; font-size: 15.5px; }
+.route-bullets { list-style: none; flex: 1; margin-bottom: 28px; }
+.route-bullets li { padding: 10px 0 10px 22px; position: relative; font-size: 14px; color: var(--ink-soft); border-bottom: 1px dashed var(--line); }
+.route-bullets li:last-child { border-bottom: none; }
+.route-bullets li::before { content: ""; position: absolute; left: 0; top: 18px; width: 8px; height: 1px; background: var(--terracotta); }
+.route-cta { display: flex; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 500; }
+.route-cta-arrow { font-size: 22px; color: var(--aubergine); transition: transform 0.2s; }
+.route:hover .route-cta-arrow { transform: translateX(6px); }
+.sub-routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.sub-routes .route { min-height: 340px; padding: 32px 28px 28px; }
+.sub-routes .route-name { font-size: 26px; }
+.gentle-link { display: inline-block; margin-top: 40px; font-size: 14px; color: var(--ink-soft); }
+.gentle-link a { color: var(--aubergine); border-bottom: 1px solid var(--aubergine-soft); text-decoration: none; padding-bottom: 1px; cursor: pointer; }
+.gentle-link a:hover { color: var(--terracotta); border-bottom-color: var(--terracotta); }
+.config-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; align-items: start; }
+.config-header { margin-bottom: 44px; }
+.config-eyebrow { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--terracotta); font-weight: 600; margin-bottom: 12px; }
+.config-title { font-family: 'Fraunces', serif; font-size: clamp(32px, 4vw, 48px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 14px; }
+.config-tagline { color: var(--ink-soft); font-size: 17px; max-width: 620px; line-height: 1.55; }
+.section { margin-bottom: 48px; }
+.section-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sub); font-weight: 600; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+.section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.tier-toggle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.tier { border: 1.5px solid var(--line); background: white; border-radius: 4px; padding: 22px 20px 20px; cursor: pointer; text-align: left; font-family: inherit; transition: border-color 0.2s, background 0.2s, transform 0.15s; position: relative; }
+.tier:hover { border-color: var(--aubergine-soft); }
+.tier.active { border-color: var(--aubergine); background: white; box-shadow: 0 0 0 1px var(--aubergine); }
+.tier.active::after { content: ""; position: absolute; top: 14px; right: 14px; width: 8px; height: 8px; background: var(--aubergine); border-radius: 50%; }
+.tier-name { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.tier-price { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 400; color: var(--ink); letter-spacing: -0.02em; margin-bottom: 4px; }
+.tier-price .ccy { font-size: 16px; color: var(--sub); vertical-align: top; margin-right: 1px; }
+.tier-unit { font-size: 12px; color: var(--sub); }
+.tier-tag { display: inline-block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); margin-top: 10px; font-weight: 600; }
+.inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field label { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+.field input, .field select { background: white; border: 1px solid var(--line); border-radius: 3px; padding: 11px 14px; font-family: inherit; font-size: 15px; color: var(--ink); transition: border-color 0.15s; width: 100%; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--aubergine); }
+.field-hint { font-size: 12px; color: var(--sub); margin-top: 2px; }
+.field.full { grid-column: 1 / -1; }
+.toggle { display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: white; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; }
+.toggle:hover { border-color: var(--aubergine-soft); }
+.toggle-switch { width: 36px; height: 20px; background: var(--line); border-radius: 10px; position: relative; transition: background 0.2s; flex-shrink: 0; }
+.toggle-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: white; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+.toggle.on .toggle-switch { background: var(--aubergine); }
+.toggle.on .toggle-switch::after { transform: translateX(16px); }
+.toggle-text { font-size: 14px; color: var(--ink); flex: 1; }
+.detail { background: white; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 12px; overflow: hidden; }
+.detail summary { list-style: none; cursor: pointer; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 500; user-select: none; }
+.detail summary::-webkit-details-marker { display: none; }
+.detail summary::after { content: "+"; font-size: 20px; color: var(--sub); transition: transform 0.2s; line-height: 1; }
+.detail[open] summary::after { transform: rotate(45deg); }
+.detail summary:hover { background: var(--cream-2); }
+.detail-body { padding: 4px 22px 22px; }
+.detail-body ul { list-style: none; }
+.detail-body li { padding: 8px 0 8px 22px; position: relative; color: var(--ink-soft); font-size: 14.5px; line-height: 1.5; }
+.detail-body li::before { content: "›"; position: absolute; left: 0; top: 8px; color: var(--terracotta); font-weight: 600; }
+.detail-body .marker-warn::before { content: "!"; background: var(--gold); color: white; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; left: 0; top: 11px; }
+.detail-body .marker-redirect::before { content: "→"; color: var(--sage); }
+.detail-body .marker-redirect a { color: var(--aubergine); border-bottom: 1px solid var(--aubergine-soft); text-decoration: none; cursor: pointer; }
+.detail-body .marker-redirect a:hover { color: var(--terracotta); }
+.detail-body .marker-check::before { content: "✓"; color: var(--sage); font-weight: 700; }
+.addons { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.addon { border: 1px solid var(--line); background: white; border-radius: 4px; padding: 16px 18px; cursor: pointer; transition: border-color 0.15s, background 0.15s; display: flex; align-items: flex-start; gap: 12px; }
+.addon:hover { border-color: var(--aubergine-soft); }
+.addon.active { border-color: var(--aubergine); background: rgba(61,31,79,0.03); }
+.addon-check { width: 18px; height: 18px; border: 1.5px solid var(--line); border-radius: 3px; flex-shrink: 0; margin-top: 2px; display: grid; place-items: center; background: white; transition: background 0.15s, border-color 0.15s; }
+.addon.active .addon-check { background: var(--aubergine); border-color: var(--aubergine); }
+.addon.active .addon-check::after { content: ""; width: 5px; height: 9px; border-right: 2px solid white; border-bottom: 2px solid white; transform: rotate(45deg) translate(-1px, -1px); }
+.addon-content { flex: 1; }
+.addon-name { font-size: 14.5px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.addon-price { font-size: 13px; color: var(--terracotta); font-weight: 500; }
+.addon-desc { font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.45; }
+.quote { position: sticky; top: 100px; background: white; border: 1px solid var(--line); border-radius: 4px; padding: 28px 26px; box-shadow: var(--shadow); }
+.quote-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+.quote-sub { font-size: 12px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 22px; }
+.quote-lines { border-top: 1px solid var(--line); padding-top: 18px; }
+.quote-line { display: flex; justify-content: space-between; padding: 9px 0; font-size: 14px; color: var(--ink-soft); align-items: baseline; gap: 12px; }
+.quote-line.muted { color: var(--sub); font-size: 12px; padding: 4px 0; }
+.quote-line.uplift { color: var(--gold); font-size: 12.5px; }
+.quote-line .calc { color: var(--sub); font-size: 12px; }
+.quote-line .amt { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 500; flex-shrink: 0; }
+.quote-subtotal { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 14px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; }
+.quote-subtotal .amt { font-family: 'Fraunces', serif; font-size: 20px; font-variant-numeric: tabular-nums; }
+.quote-vat { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; color: var(--sub); }
+.quote-total { background: var(--cream-2); margin: 14px -26px -28px; padding: 20px 26px; display: flex; justify-content: space-between; align-items: baseline; }
+.quote-total-label { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); font-weight: 600; }
+.quote-total-amt { font-family: 'Fraunces', serif; font-size: 28px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.quote-saving { font-size: 12px; color: var(--sage); margin-top: 6px; padding: 8px 12px; background: rgba(92,109,79,0.08); border-radius: 3px; display: none; }
+.quote-saving.show { display: block; }
+.payg-ack { display: none; margin-top: 18px; padding: 14px 16px; background: var(--cream-2); border-left: 3px solid var(--gold); border-radius: 0 3px 3px 0; }
+.payg-ack.show { display: block; }
+.payg-ack label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--ink-soft); line-height: 1.4; }
+.payg-ack input { margin-top: 3px; flex-shrink: 0; cursor: pointer; }
+.quote-cta { display: block; width: 100%; padding: 14px 18px; background: var(--aubergine); color: white; border: none; border-radius: 3px; font-family: inherit; font-size: 14.5px; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; margin-top: 24px; transition: background 0.15s, transform 0.1s; }
+.quote-cta:hover { background: var(--aubergine-soft); }
+.quote-cta:active { transform: translateY(1px); }
+.quote-cta:disabled { background: var(--line); color: var(--sub); cursor: not-allowed; }
+.quote-cta.enterprise { background: var(--ink); }
+.quote-cta.enterprise:hover { background: var(--terracotta); }
+.enterprise-note { display: none; padding: 14px 16px; background: rgba(61,31,79,0.06); border-left: 3px solid var(--aubergine); margin-top: 20px; font-size: 13px; color: var(--ink-soft); line-height: 1.5; border-radius: 0 3px 3px 0; }
+.enterprise-note.show { display: block; }
+.enterprise-note strong { color: var(--aubergine); display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.modal-back { position: fixed; inset: 0; background: rgba(27,27,31,0.5); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: flex-start; justify-content: center; padding: 60px 24px; overflow-y: auto; }
+.modal-back.show { display: flex; }
+.modal { background: var(--cream); max-width: 640px; width: 100%; border-radius: 6px; padding: 48px 48px 40px; box-shadow: var(--shadow-lg); animation: fadeUp 0.3s cubic-bezier(0.2,0.7,0.3,1); }
+.modal-eyebrow { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--terracotta); font-weight: 600; margin-bottom: 14px; }
+.modal-title { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 18px; }
+.modal-body { color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; margin-bottom: 28px; }
+.modal-body p { margin-bottom: 14px; }
+.modal-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+.modal-form .field-full { grid-column: 1 / -1; }
+.modal-form input, .modal-form select, .modal-form textarea { background: white; border: 1px solid var(--line); border-radius: 3px; padding: 11px 14px; font-family: inherit; font-size: 14.5px; color: var(--ink); width: 100%; }
+.modal-form textarea { min-height: 80px; resize: vertical; font-family: inherit; }
+.modal-actions { display: flex; gap: 12px; margin-top: 28px; }
+.btn { padding: 12px 22px; font-family: inherit; font-size: 14px; font-weight: 600; border-radius: 3px; cursor: pointer; border: none; transition: background 0.15s; }
+.btn-primary { background: var(--aubergine); color: white; }
+.btn-primary:hover { background: var(--aubergine-soft); }
+.btn-ghost { background: transparent; color: var(--ink-soft); }
+.btn-ghost:hover { color: var(--ink); }
+.confirm-shell { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 60px 56px; text-align: center; box-shadow: var(--shadow); max-width: 640px; margin: 0 auto; }
+.confirm-mark { width: 56px; height: 56px; background: var(--sage); color: white; border-radius: 50%; display: inline-grid; place-items: center; font-size: 26px; margin-bottom: 24px; }
+.confirm-title { font-family: 'Fraunces', serif; font-size: 36px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 14px; }
+.confirm-body { color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; margin-bottom: 28px; }
+.confirm-ref { font-family: 'Fraunces', serif; font-size: 18px; color: var(--aubergine); display: inline-block; padding: 8px 16px; background: var(--cream-2); border-radius: 3px; margin: 0 0 28px; letter-spacing: 0.02em; }
+.footnote { font-size: 12px; color: var(--sub); margin-top: 14px; line-height: 1.5; }
+@media (max-width: 980px) { header.site, .crumb, main { padding-left: 28px; padding-right: 28px; } .routes { grid-template-columns: 1fr; } .sub-routes { grid-template-columns: 1fr; } .config-layout { grid-template-columns: 1fr; } .quote { position: static; } .editorial-title { font-size: 38px; } }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="brand">
+    <div class="brand-mark">PR</div>
+    <div><div class="brand-name">Purple Ruler</div><div class="brand-sub">Service request</div></div>
+  </div>
+  <div class="signin">Signed in as <strong>Programme contact</strong></div>
+</header>
+<div class="crumb" id="crumb"></div>
+<main>
+<div class="screen active" id="screen-start">
+  <h1 class="editorial-title">What kind of <em>provision</em> do you need?</h1>
+  <p class="editorial-sub">Two routes. One is fast and standard; the other is built around your setting. Pick the one that fits, and we'll narrow it down from there.</p>
+  <div class="routes">
+    <div class="route" data-go="config" data-product="A">
+      <div class="route-code">Cat A · Academy</div>
+      <h2 class="route-name serif">DfE-Accredited Online School</h2>
+      <p class="route-desc">An Ofsted-accredited Alternative Provision route, ready in 48 hours. Standard 1:6 live group teaching, fixed timetables, daily attendance reporting.</p>
+      <ul class="route-bullets">
+        <li>UK schools needing a rapid AP start</li>
+        <li>Local Authorities arranging suitable education quickly</li>
+        <li>Self-service for 1-3 students; 4+ routes to enterprise</li>
+      </ul>
+      <div class="route-cta"><span>Choose Academy</span><span class="route-cta-arrow">→</span></div>
+    </div>
+    <div class="route" data-go="bespoke">
+      <div class="route-code">Bespoke · Cat B / C / D</div>
+      <h2 class="route-name serif">Bespoke Alternative Provision and Tutoring</h2>
+      <p class="route-desc">Designed around your curriculum, students, or inclusion needs. Three intent-led paths sit underneath.</p>
+      <ul class="route-bullets">
+        <li>An online school or inclusion centre you can call your own</li>
+        <li>Specialist support for SEND or EHCP students</li>
+        <li>Targeted academic tutoring with outcomes</li>
+      </ul>
+      <div class="route-cta"><span>Explore Bespoke</span><span class="route-cta-arrow">→</span></div>
+    </div>
+  </div>
+  <p class="gentle-link">Not sure which fits? <a id="talk-link">Talk to our admissions team</a> and we'll route you in five minutes.</p>
+</div>
+<div class="screen" id="screen-bespoke">
+  <h1 class="editorial-title">What does your <em>bespoke setup</em> focus on?</h1>
+  <p class="editorial-sub">All three are bespoke to your school, trust, LA, or diocese. They differ in shape. Pick by intent, not by name.</p>
+  <div class="sub-routes">
+    <div class="route" data-go="config" data-product="B">
+      <div class="route-code">Cat B · Blueprint</div>
+      <h2 class="route-name serif">Build an online school or inclusion centre</h2>
+      <p class="route-desc">A bespoke online setting matched to your curriculum, timetable, and scheme of work.</p>
+      <ul class="route-bullets">
+        <li>Create an Internal Inclusion Centre</li>
+        <li>Online version of your school</li>
+        <li>Reintegration pathway support</li>
+      </ul>
+      <div class="route-cta"><span>Configure Blueprint</span><span class="route-cta-arrow">→</span></div>
+    </div>
+    <div class="route" data-go="config" data-product="C">
+      <div class="route-code">Cat C · Compass</div>
+      <h2 class="route-name serif">SEND-informed specialist tutoring</h2>
+      <p class="route-desc">Specialist 1:1 tutoring informed by SEND, ESOL, and learning gaps. Not therapy.</p>
+      <ul class="route-bullets">
+        <li>Default for EHCP students</li>
+        <li>ESOL or learning-gap interventions</li>
+        <li>Specialist engagement support</li>
+      </ul>
+      <div class="route-cta"><span>Configure Compass</span><span class="route-cta-arrow">→</span></div>
+    </div>
+    <div class="route" data-go="config" data-product="D">
+      <div class="route-code">Cat D · Distinction</div>
+      <h2 class="route-name serif">Outcome-focused academic tutoring</h2>
+      <p class="route-desc">Targeted tutoring alongside your own teaching, with explicit grade outcomes and clear scope.</p>
+      <ul class="route-bullets">
+        <li>Defined grade outcomes</li>
+        <li>Subject-specific intervention</li>
+        <li>Retention-focused academic support</li>
+      </ul>
+      <div class="route-cta"><span>Configure Distinction</span><span class="route-cta-arrow">→</span></div>
+    </div>
+  </div>
+</div>
+<div class="screen" id="screen-config">
+  <div class="config-layout">
+    <div>
+      <div class="config-header">
+        <div class="config-eyebrow" id="cfg-eyebrow"></div>
+        <h1 class="config-title serif" id="cfg-title"></h1>
+        <p class="config-tagline" id="cfg-tagline"></p>
+      </div>
+      <div class="section">
+        <div class="section-label">Choose your commitment</div>
+        <div class="tier-toggle" id="tier-toggle"></div>
+        <p class="footnote" id="tier-footnote"></p>
+      </div>
+      <div class="section">
+        <div class="section-label">Volume</div>
+        <div class="inputs" id="volume-inputs"></div>
+      </div>
+      <div class="section">
+        <div class="section-label">What this looks like</div>
+        <details class="detail" open><summary>Best for</summary><div class="detail-body"><ul id="d-bestfor"></ul></div></details>
+        <details class="detail" open><summary>Included in the service</summary><div class="detail-body"><ul id="d-included"></ul></div></details>
+        <details class="detail" open><summary>Teachers and quality assurance</summary><div class="detail-body"><ul id="d-quality"></ul></div></details>
+        <details class="detail" id="d-uplifts-block"><summary id="d-uplifts-summary">Automatic uplifts that may apply</summary><div class="detail-body"><ul id="d-uplifts"></ul></div></details>
+        <details class="detail" open><summary>Better fits elsewhere if</summary><div class="detail-body"><ul id="d-redirect"></ul></div></details>
+      </div>
+      <div class="section">
+        <div class="section-label">Optional add-ons</div>
+        <div class="addons" id="addon-list"></div>
+      </div>
+    </div>
+    <aside class="quote" id="quote">
+      <div class="quote-title serif" id="q-title"></div>
+      <div class="quote-sub">Ex-VAT pricing</div>
+      <div class="quote-lines" id="q-lines"></div>
+      <div class="quote-subtotal"><span>Total ex-VAT</span><span class="amt" id="q-subtotal">£0</span></div>
+      <div class="quote-vat"><span>VAT @ 20%</span><span class="amt" id="q-vat">£0</span></div>
+      <div class="quote-saving" id="q-saving"></div>
+      <div class="quote-total"><span class="quote-total-label">Total inc. VAT</span><span class="quote-total-amt" id="q-total">£0</span></div>
+      <div class="payg-ack" id="payg-ack"><label><input type="checkbox" id="payg-ack-check"><span>I understand pay-as-you-go is open-ended. I can cancel at any time and will only be charged to the end of the current week.</span></label></div>
+      <button class="quote-cta" id="q-cta">Add to request</button>
+      <div class="enterprise-note" id="q-note"><strong id="q-note-label">Yearly · enterprise</strong><span id="q-note-body"></span></div>
+    </aside>
+  </div>
+</div>
+<div class="screen" id="screen-done">
+  <div class="confirm-shell">
+    <div class="confirm-mark">✓</div>
+    <h1 class="confirm-title serif" id="done-title">Request received</h1>
+    <p class="confirm-body" id="done-body"></p>
+    <div class="confirm-ref" id="done-ref"></div>
+    <div>
+      <button class="btn btn-primary" onclick="resetAndGo('start')">Start another request</button>
+      <button class="btn btn-ghost" onclick="resetAndGo('config')">Back to configuration</button>
+    </div>
+  </div>
+</div>
+</main>
+<div class="modal-back" id="modal">
+  <div class="modal">
+    <div class="modal-eyebrow" id="m-eyebrow">Enterprise route</div>
+    <h2 class="modal-title serif" id="m-title">Tell us about your needs</h2>
+    <div class="modal-body" id="m-body"></div>
+    <div class="modal-form">
+      <div class="field"><label>Organisation name</label><input type="text" placeholder="e.g. Athena Learning Trust"></div>
+      <div class="field"><label>Organisation type</label><select><option>Multi-Academy Trust</option><option>Single school</option><option>Local Authority</option><option>Diocese</option><option>US school district</option><option>Other</option></select></div>
+      <div class="field"><label>Named contact</label><input type="text" placeholder="Full name"></div>
+      <div class="field"><label>Role</label><input type="text" placeholder="e.g. SENDCo, Head of Inclusion"></div>
+      <div class="field"><label>Email</label><input type="email" placeholder="name@school.uk"></div>
+      <div class="field"><label>Phone</label><input type="tel" placeholder="Optional"></div>
+      <div class="field field-full"><label>Target start date</label><input type="text" placeholder="e.g. September 2026"></div>
+      <div class="field field-full"><label>Anything we should know?</label><textarea placeholder="Cohort size, particular pupil needs, deadlines, procurement framework, anything that helps us route this fast."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="submitEnterprise()">Submit enterprise request</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Back to configuration</button>
+    </div>
+  </div>
+</div>
+<script>
+const ELECTIVE_RATE = 29.17;
+const PRODUCTS = {
+  A: {
+    code: 'Cat A · Academy', name: 'DfE-Accredited Online School',
+    tagline: 'A fast-start online Alternative Provision route. Standard 1:6 live group teaching, ready in 48 hours, designed for stabilisation placements where suitable education needs to start now.',
+    quoteName: 'Academy', pricingModel: 'per-week-per-student', enterpriseStudentThreshold: 3,
+    packages: [
+      { id: '15h', label: '15h Core', hoursPerWeek: 15, payg: 159.74, termly: 145.85, yearly: 138.90 },
+      { id: '18h', label: '18h Full', hoursPerWeek: 18, payg: 191.68, termly: 175.01, yearly: 166.68 }
+    ],
+    teachers: 'Experienced teachers with expertise in building small group inclusive online classrooms designed for high engagement.',
+    bestFor: ['UK schools needing a rapid AP start', 'Local Authorities arranging suitable education quickly', 'Students suited to a standard online provision route'],
+    included: ['48-hour onboarding target', 'Minimum 4-week structure', 'Standard 1:6 live group teaching model', 'Attendance and onboarding visibility through the Provider dashboard', 'Daily attendance reminder emails to parents, pupils, and the customer', 'Procurement compliance pack: annual documentation bundle for LA and MAT procurement files'],
+    upliftsLabel: null, uplifts: [],
+    redirect: [
+      { text: 'Need lessons matched to your school\'s own curriculum or scheme of work?', to: 'B', toName: 'Blueprint' },
+      { text: 'Does the student have an EHCP, or need SEND-informed 1:1 support?', to: 'C', toName: 'Compass' },
+      { text: 'Looking for targeted tutoring on specific subjects alongside your own teaching?', to: 'D', toName: 'Distinction' }
+    ],
+    addons: ['weekly_report', 'parent_liaison', 'ehcp_termly_review'],
+    inputs: [
+      { id: 'students', label: 'Number of students', type: 'number', value: 1, min: 1, max: 100, hint: '1-3 self-service. 4+ routes to enterprise.' },
+      { id: 'pkg', label: 'Hour package', type: 'select', value: '15h', options: [
+        { v: '15h', t: '15h Core · EMS only' },
+        { v: '18h', t: '18h Full · EMS + PSHE/Careers/PE' }
+      ]},
+      { id: 'electives', label: 'Elective hours per week', type: 'number', value: 0, min: 0, max: 20, hint: 'Charged at £29.17/hr, flat across all tiers.' },
+      { id: 'weeks', label: 'Number of weeks', type: 'number', value: 12, min: 4 }
+    ]
+  },
+  B: {
+    code: 'Cat B · Blueprint', name: 'Curriculum-aligned bespoke provision',
+    tagline: 'A bespoke small-group online setting for your school, trust, local authority or diocese. Lessons matched to your curriculum, timetable, level data, and reintegration pathway.',
+    quoteName: 'Blueprint', pricingModel: 'per-teacher-hour',
+    teachers: 'Experienced teachers with expertise in building small group inclusive online classrooms designed for high engagement.',
+    bestFor: ['Timetable-aligned provision', 'Scheme-of-work continuity', 'Reintegration pathway support'],
+    included: ['Curriculum-aligned setup', 'Scheme-of-work mapping to your existing teaching', 'Reintegration-oriented design', 'Stakeholder coordination across school, parents, and PR teaching team', 'Mock exam and analysis (included in service, not an add-on)', 'Reintegration analysis at engagement close', 'Monthly regrouping review', 'Procurement compliance pack: annual documentation bundle'],
+    upliftsLabel: 'Automatic uplifts that may apply',
+    uplifts: [
+      { id: 'b_setup', name: '£200 setup fee', condition: 'low_volume', desc: 'Applied automatically when total volume is under 10 groups AND under 200 hours.' },
+      { id: 'b_custom_times', name: '+20% rate uplift', condition: 'custom_times', desc: 'Applied to the rate when start/end times fall outside :00 or :30.' }
+    ],
+    redirect: [
+      { text: 'Need a fast-start standard online school placement in 48 hours?', to: 'A', toName: 'Academy' },
+      { text: 'Does the student have an EHCP, or need SEND-informed 1:1 support?', to: 'C', toName: 'Compass' },
+      { text: 'Looking for outcome-focused tutoring on specific subjects alongside your own teaching?', to: 'D', toName: 'Distinction' }
+    ],
+    addons: ['weekly_report', 'parent_liaison'],
+    inputs: [
+      { id: 'groups', label: 'Number of groups', type: 'number', value: 4, min: 1 },
+      { id: 'groupSize', label: 'Students per group (max 6)', type: 'number', value: 6, min: 1, max: 6 },
+      { id: 'hoursPerWeek', label: 'Hours per week per group', type: 'number', value: 5, min: 1 },
+      { id: 'weeks', label: 'Number of weeks', type: 'number', value: 38, min: 1 },
+      { id: 'customTimes', label: 'Custom start/end times (outside :00 or :30)?', type: 'toggle', value: false }
+    ]
+  },
+  C: {
+    code: 'Cat C · Compass', name: 'SEND-informed specialist tutoring',
+    tagline: 'Specialist 1:1 tutoring informed by SEND, ESOL, learning gaps and support intensity. It is not therapy. Default for any student with an EHCP, regardless of academic level.',
+    quoteName: 'Compass', pricingModel: 'per-teacher-hour',
+    teachers: 'SEND and Trauma-informed expert teachers with regular guidance from internal educational psychologists.',
+    bestFor: ['SEND-informed tutoring', 'ESOL or learning gaps', 'Specialist engagement support'],
+    included: ['Default 1:1 support model (one pupil, one teacher per session)', 'Minimum 8-week structure', 'SEND-informed teaching approach', 'Structured communication boundaries', 'Attendance Data Filling into LA or school systems', 'SEND Badge with Human QA', 'Bespoke induction video for every Compass engagement', 'Procurement compliance pack: annual documentation bundle'],
+    upliftsLabel: null, uplifts: [],
+    redirect: [
+      { text: 'Need a fast-start standard online school placement in small groups?', to: 'A', toName: 'Academy' },
+      { text: 'Looking for a full bespoke online school matched to your curriculum and timetable?', to: 'B', toName: 'Blueprint' },
+      { text: 'Need outcome-focused tutoring on specific subjects alongside your own teaching?', to: 'D', toName: 'Distinction' }
+    ],
+    addons: ['weekly_review', 'parent_communication', 'halftermly_review'],
+    inputs: [
+      { id: 'students', label: 'Number of students (1:1)', type: 'number', value: 1, min: 1 },
+      { id: 'hoursPerWeek', label: 'Hours per week per student', type: 'number', value: 3, min: 1 },
+      { id: 'weeks', label: 'Number of weeks', type: 'number', value: 8, min: 8 }
+    ]
+  },
+  D: {
+    code: 'Cat D · Distinction', name: 'Outcome-focused academic tutoring',
+    tagline: 'Targeted tutoring delivered alongside your own teaching. Explicit academic outcomes, bounded scope, clear success criteria, and a defined product boundary.',
+    quoteName: 'Distinction', pricingModel: 'per-teacher-hour',
+    teachers: 'Subject experts with advanced knowledge in the subjects they teach, with regular support from other expert teachers with advanced degrees.',
+    bestFor: ['Defined grade outcomes', 'Subject intervention', 'Retention-focused academic support'],
+    included: ['Outcome-led academic tutoring', 'Subject-specific intervention', 'Progress measured against a defined academic goal', 'Clear product boundary (delivered alongside your own teaching)', 'Monthly Diagnostic Deep-dive', 'Enhanced Marking with Written Action Plan', 'Procurement compliance pack: annual documentation bundle'],
+    upliftsLabel: 'Automatic uplifts that may apply',
+    uplifts: [
+      { id: 'd_low_volume', name: '+30% rate uplift', condition: 'low_hours', desc: 'Applied automatically when total enrolment is under 200 hours.' },
+      { id: 'd_custom_times', name: '+20% rate uplift', condition: 'custom_times', desc: 'Applied to the rate when start/end times fall outside :00 or :30.' }
+    ],
+    redirect: [
+      { text: 'Need a fast-start standard online school placement in 48 hours?', to: 'A', toName: 'Academy' },
+      { text: 'Looking for a full bespoke online school matched to your curriculum and timetable?', to: 'B', toName: 'Blueprint' },
+      { text: 'Does the student have an EHCP, or need SEND-informed 1:1 support?', to: 'C', toName: 'Compass' }
+    ],
+    addons: ['weekly_report', 'cohort_review', 'pre_post_diagnostic'],
+    inputs: [
+      { id: 'groups', label: 'Number of groups', type: 'number', value: 2, min: 1 },
+      { id: 'groupSize', label: 'Students per group (max 6)', type: 'number', value: 4, min: 1, max: 6 },
+      { id: 'hoursPerWeek', label: 'Hours per week per group', type: 'number', value: 2, min: 1 },
+      { id: 'weeks', label: 'Number of weeks', type: 'number', value: 12, min: 1 },
+      { id: 'customTimes', label: 'Custom start/end times (outside :00 or :30)?', type: 'toggle', value: false }
+    ]
+  }
+};
+const ADDONS = {
+  weekly_report: { name: 'Weekly progress report', desc: 'Written progress report per pupil per week. Attendance, behaviour, and academic progress.', price: 15, unit: 'per student per week', billing: 'weekly_per_student' },
+  parent_liaison: { name: 'Parent liaison', desc: 'Setup calls plus weekly calls for attendance, engagement, and communication with the family.', price: 30, unit: 'per student per week', billing: 'weekly_per_student' },
+  ehcp_termly_review: { name: 'EHCP Termly Review', desc: 'Formal written input from the PR teaching team into the school\'s termly EHCP review process.', price: 100, unit: 'per student per term', billing: 'per_student_per_term' },
+  weekly_review: { name: 'Weekly review', desc: 'Weekly written review per pupil covering attendance, engagement, and progress against goals.', price: 15, unit: 'per student per week', billing: 'weekly_per_student' },
+  parent_communication: { name: 'Parent communication', desc: 'Direct parental customer service for arranging lesson times, attendance follow-up, and pastoral coordination.', price: 30, unit: 'per student per week', billing: 'weekly_per_student' },
+  halftermly_review: { name: 'Half-termly review and multi-stakeholder meeting', desc: 'Structured meeting with parents, school SENDCo, LA case officer, and PR teaching team. Covers EHCP input and onward planning in one session.', price: 100, unit: 'per student per half-term', billing: 'halftermly_per_student' },
+  cohort_review: { name: 'Cohort action plan review session', desc: 'School reviews, modifies, and expands on our intervention plans for the cohort.', price: 50, unit: 'per cohort per session', billing: 'per_session' },
+  pre_post_diagnostic: { name: 'Pre and post diagnostic testing', desc: 'Baseline and end-point diagnostic testing per pupil, with question-level analysis. Charged once per pupil for the full course.', price: 35, unit: 'per student per course', billing: 'per_student_oneoff' }
+};
+const QUALITY_ITEMS = [
+  'Enhanced DBS check for every teacher',
+  'Regular KCSIE safeguarding training',
+  'Additional CPD training every month',
+  'Lessons quality-assured by real people every 24 hours'
+];
+let state = { screen: 'start', product: null, tier: 'payg', vol: {}, addons: new Set(), paygAck: false };
+const TIER_RATES = { payg: 35, termly: 32.50, yearly: 30 };
+const TIER_LABELS = { payg: 'Pay as you go', termly: 'Termly', yearly: 'Yearly · enterprise' };
+function go(screen, product) {
+  state.screen = screen;
+  if (product) {
+    state.product = product; state.vol = {};
+    PRODUCTS[product].inputs.forEach(inp => state.vol[inp.id] = inp.value);
+    state.addons = new Set(); state.tier = 'payg'; state.paygAck = false;
+  }
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  renderCrumb();
+  if (screen === 'config') renderConfig();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function resetAndGo(screen) { state.tier = 'payg'; state.paygAck = false; go(screen); }
+function renderCrumb() {
+  const c = document.getElementById('crumb');
+  if (state.screen === 'start') { c.innerHTML = ''; return; }
+  let parts = [`<a onclick="go('start')">Service request</a>`];
+  if (state.screen === 'bespoke') parts.push(`<span class="sep"></span><span class="current">Bespoke</span>`);
+  if (state.screen === 'config') {
+    if (state.product !== 'A') parts.push(`<span class="sep"></span><a onclick="go('bespoke')">Bespoke</a>`);
+    parts.push(`<span class="sep"></span><span class="current">${PRODUCTS[state.product].quoteName}</span>`);
+  }
+  if (state.screen === 'done') parts.push(`<span class="sep"></span><span class="current">Submitted</span>`);
+  c.innerHTML = parts.join('');
+}
+function renderConfig() {
+  const p = PRODUCTS[state.product];
+  document.getElementById('cfg-eyebrow').textContent = p.code;
+  document.getElementById('cfg-title').textContent = p.name;
+  document.getElementById('cfg-tagline').textContent = p.tagline;
+  document.getElementById('q-title').textContent = p.quoteName;
+  renderTierToggle(); renderVolumeInputs(); renderDetails(); renderAddons(); renderQuote();
+}
+function renderTierToggle() {
+  const p = PRODUCTS[state.product];
+  const tt = document.getElementById('tier-toggle');
+  tt.innerHTML = '';
+  const tiers = ['payg', 'termly', 'yearly'];
+  const tags = { payg: 'No commitment', termly: 'Saving', yearly: 'Best value · enterprise' };
+  tiers.forEach(t => {
+    let price, unit;
+    if (p.pricingModel === 'per-week-per-student') {
+      const pkg = p.packages.find(pk => pk.id === state.vol.pkg) || p.packages[0];
+      const elecHours = state.vol.electives || 0;
+      price = pkg[t] + (elecHours * ELECTIVE_RATE);
+      unit = elecHours > 0 ? `per student per week (${pkg.label} + ${elecHours}h elective${elecHours !== 1 ? 's' : ''})` : `per student per week (${pkg.label})`;
+    } else {
+      price = TIER_RATES[t]; unit = 'per teacher-hour';
+    }
+    const button = document.createElement('button');
+    button.className = 'tier' + (state.tier === t ? ' active' : '');
+    button.dataset.tier = t;
+    button.innerHTML = `<div class="tier-name">${TIER_LABELS[t]}</div><div class="tier-price"><span class="ccy">£</span>${price.toFixed(2)}</div><div class="tier-unit">${unit}</div><div class="tier-tag">${tags[t]}</div>`;
+    button.onclick = () => { state.tier = t; state.paygAck = false; renderConfig(); };
+    tt.appendChild(button);
+  });
+  const fn = document.getElementById('tier-footnote');
+  if (p.pricingModel === 'per-week-per-student') {
+    fn.innerHTML = `All rates ex-VAT. Yearly commitments are contracted under a Strategic Service Contract. Academy with more than 3 students also routes to enterprise. Elective hours charged at a flat £${ELECTIVE_RATE.toFixed(2)}/hour across all tiers.`;
+  } else {
+    fn.innerHTML = `All rates ex-VAT. The same rate card applies across Blueprint, Compass and Distinction. Yearly commitments are contracted under a Strategic Service Contract.`;
+  }
+}
+function renderVolumeInputs() {
+  const p = PRODUCTS[state.product];
+  const ic = document.getElementById('volume-inputs');
+  ic.innerHTML = '';
+  p.inputs.forEach(inp => {
+    const f = document.createElement('div'); f.className = 'field';
+    if (inp.type === 'toggle') f.classList.add('full');
+    if (inp.type === 'select') {
+      f.innerHTML = `<label>${inp.label}</label><select data-input="${inp.id}">${inp.options.map(o => `<option value="${o.v}" ${o.v === state.vol[inp.id] ? 'selected' : ''}>${o.t}</option>`).join('')}</select>`;
+    } else if (inp.type === 'toggle') {
+      f.innerHTML = `<div class="toggle ${state.vol[inp.id] ? 'on' : ''}" data-input="${inp.id}"><div class="toggle-switch"></div><div class="toggle-text">${inp.label}</div></div>`;
+    } else {
+      const hint = inp.hint ? `<div class="field-hint">${inp.hint}</div>` : '';
+      f.innerHTML = `<label>${inp.label}</label><input type="number" data-input="${inp.id}" value="${state.vol[inp.id]}" min="${inp.min || 0}" ${inp.max ? `max="${inp.max}"` : ''}>${hint}`;
+    }
+    ic.appendChild(f);
+  });
+  ic.querySelectorAll('input[type="number"]').forEach(el => el.addEventListener('input', e => { state.vol[e.target.dataset.input] = +e.target.value; renderTierToggle(); renderQuote(); }));
+  ic.querySelectorAll('select').forEach(el => el.addEventListener('change', e => { state.vol[e.target.dataset.input] = e.target.value; renderTierToggle(); renderQuote(); }));
+  ic.querySelectorAll('.toggle').forEach(el => el.addEventListener('click', () => { state.vol[el.dataset.input] = !state.vol[el.dataset.input]; el.classList.toggle('on'); renderQuote(); }));
+}
+function renderDetails() {
+  const p = PRODUCTS[state.product];
+  fill('d-bestfor', p.bestFor.map(t => `<li class="marker-check">${t}</li>`));
+  fill('d-included', p.included.map(t => `<li class="marker-check">${t}</li>`));
+  const qualityList = [`<strong>Our teachers:</strong> ${p.teachers}`, ...QUALITY_ITEMS];
+  fill('d-quality', qualityList.map(t => `<li class="marker-check">${t}</li>`));
+  const upliftsBlock = document.getElementById('d-uplifts-block');
+  if (p.uplifts && p.uplifts.length > 0) {
+    upliftsBlock.style.display = '';
+    document.getElementById('d-uplifts-summary').textContent = p.upliftsLabel;
+    fill('d-uplifts', p.uplifts.map(u => `<li class="marker-warn"><strong>${u.name}</strong>, ${u.desc}</li>`));
+  } else { upliftsBlock.style.display = 'none'; }
+  fill('d-redirect', p.redirect.map(r => `<li class="marker-redirect">${r.text} Try <a onclick="go('config','${r.to}')">${r.toName}</a>.</li>`));
+}
+function renderAddons() {
+  const p = PRODUCTS[state.product];
+  const al = document.getElementById('addon-list');
+  al.innerHTML = '';
+  p.addons.forEach(id => {
+    const a = ADDONS[id];
+    const div = document.createElement('div');
+    div.className = 'addon' + (state.addons.has(id) ? ' active' : '');
+    div.innerHTML = `<div class="addon-check"></div><div class="addon-content"><div class="addon-name">${a.name}</div><div class="addon-price">£${a.price.toFixed(2)} ${a.unit}</div><div class="addon-desc">${a.desc}</div></div>`;
+    div.addEventListener('click', () => { if (state.addons.has(id)) state.addons.delete(id); else state.addons.add(id); renderAddons(); renderQuote(); });
+    al.appendChild(div);
+  });
+}
+function fill(id, htmlArr) { document.getElementById(id).innerHTML = htmlArr.join(''); }
+function computeHoursAndGroups() {
+  const p = PRODUCTS[state.product]; const v = state.vol;
+  if (state.product === 'A') {
+    const pkg = p.packages.find(pk => pk.id === v.pkg);
+    const elecHours = v.electives || 0;
+    const totalHoursPerWeek = pkg.hoursPerWeek + elecHours;
+    const groups = Math.ceil(v.students / 6);
+    return { groups, groupHoursPerWeek: groups * totalHoursPerWeek, weeks: v.weeks, students: v.students, hoursPerWeek: totalHoursPerWeek };
+  }
+  if (state.product === 'B' || state.product === 'D') {
+    return { groups: v.groups, groupHoursPerWeek: v.groups * v.hoursPerWeek, weeks: v.weeks, students: v.groups * (v.groupSize || 1), hoursPerWeek: v.hoursPerWeek };
+  }
+  if (state.product === 'C') {
+    return { groups: v.students, groupHoursPerWeek: v.students * v.hoursPerWeek, weeks: v.weeks, students: v.students, hoursPerWeek: v.hoursPerWeek };
+  }
+  return { groups: 0, groupHoursPerWeek: 0, weeks: 0, students: 0, hoursPerWeek: 0 };
+}
+function shouldRouteToEnterprise() {
+  if (state.tier === 'yearly') return true;
+  if (state.product === 'A' && state.vol.students > PRODUCTS.A.enterpriseStudentThreshold) return true;
+  return false;
+}
+function computeUplifts() {
+  const p = PRODUCTS[state.product];
+  const { groups, groupHoursPerWeek, weeks } = computeHoursAndGroups();
+  const totalHours = groupHoursPerWeek * weeks;
+  const applied = [];
+  if (!p.uplifts) return applied;
+  p.uplifts.forEach(u => {
+    if (u.condition === 'low_volume' && groups < 10 && totalHours < 200) applied.push({ id: u.id, name: u.name, type: 'flat', amount: 200 });
+    if (u.condition === 'low_hours' && totalHours < 200) applied.push({ id: u.id, name: u.name, type: 'rate_pct', pct: 0.30 });
+    if (u.condition === 'custom_times' && state.vol.customTimes) applied.push({ id: u.id, name: u.name, type: 'rate_pct', pct: 0.20 });
+  });
+  return applied;
+}
+function calcAddonTotal(id) {
+  const a = ADDONS[id];
+  const { weeks, students } = computeHoursAndGroups();
+  const studentCount = state.product === 'A' ? state.vol.students : students;
+  switch (a.billing) {
+    case 'weekly_per_student': return a.price * studentCount * weeks;
+    case 'per_student_per_term': return a.price * studentCount * Math.max(1, Math.ceil(weeks / 13));
+    case 'halftermly_per_student': return a.price * studentCount * Math.max(1, Math.ceil(weeks / 6.5));
+    case 'per_session': return a.price;
+    case 'per_student_oneoff': return a.price * studentCount;
+    default: return a.price;
+  }
+}
+function renderQuote() {
+  const p = PRODUCTS[state.product];
+  const { groups, groupHoursPerWeek, weeks, students, hoursPerWeek } = computeHoursAndGroups();
+  const totalHours = groupHoursPerWeek * weeks;
+  let teachingFees = 0, baseRate = 0, effectiveRate = 0, flatUplifts = 0;
+  const upliftLines = [];
+  if (p.pricingModel === 'per-week-per-student') {
+    const pkg = p.packages.find(pk => pk.id === state.vol.pkg);
+    const elecHours = state.vol.electives || 0;
+    const basePrice = pkg[state.tier];
+    const elecPrice = elecHours * ELECTIVE_RATE;
+    const totalRatePerStudentPerWeek = basePrice + elecPrice;
+    baseRate = totalRatePerStudentPerWeek; effectiveRate = totalRatePerStudentPerWeek;
+    teachingFees = state.vol.students * totalRatePerStudentPerWeek * weeks;
+  } else {
+    baseRate = TIER_RATES[state.tier]; effectiveRate = baseRate;
+    const applied = computeUplifts();
+    applied.forEach(u => {
+      if (u.type === 'rate_pct') { effectiveRate = effectiveRate * (1 + u.pct); upliftLines.push({ name: u.name + ' applied', amount: 0, descriptive: true }); }
+      if (u.type === 'flat') { flatUplifts += u.amount; upliftLines.push({ name: u.name + ' applied', amount: u.amount, descriptive: false }); }
+    });
+    teachingFees = totalHours * effectiveRate + flatUplifts;
+  }
+  const lines = [];
+  if (p.pricingModel === 'per-week-per-student') {
+    const pkg = p.packages.find(pk => pk.id === state.vol.pkg);
+    const elecHours = state.vol.electives || 0;
+    const basePrice = pkg[state.tier];
+    const elecPrice = elecHours * ELECTIVE_RATE;
+    const label = elecHours > 0 ? `${p.quoteName} · ${pkg.label} + ${elecHours}h electives · ${TIER_LABELS[state.tier]}` : `${p.quoteName} · ${pkg.label} · ${TIER_LABELS[state.tier]}`;
+    lines.push(`<div class="quote-line"><span>${label}</span><span class="amt">£${baseRate.toFixed(2)}/student/wk</span></div>`);
+    if (elecHours > 0) lines.push(`<div class="quote-line muted"><span class="calc">Base £${basePrice.toFixed(2)} + electives ${elecHours} × £${ELECTIVE_RATE.toFixed(2)}</span><span class="calc"></span></div>`);
+    lines.push(`<div class="quote-line muted"><span class="calc">${state.vol.students} student${state.vol.students !== 1 ? 's' : ''} × ${weeks} week${weeks !== 1 ? 's' : ''}</span><span class="calc">${state.vol.students * weeks} student-weeks</span></div>`);
+    lines.push(`<div class="quote-line"><span>Teaching fees</span><span class="amt">£${teachingFees.toLocaleString('en-GB', {maximumFractionDigits: 0})}</span></div>`);
+  } else {
+    lines.push(`<div class="quote-line"><span>${p.quoteName} · ${TIER_LABELS[state.tier]}</span><span class="amt">£${effectiveRate.toFixed(2)}/hr</span></div>`);
+    if (Math.abs(effectiveRate - baseRate) > 0.001) lines.push(`<div class="quote-line muted"><span class="calc">Base £${baseRate.toFixed(2)}/hr with auto-uplifts applied</span><span class="calc"></span></div>`);
+    lines.push(`<div class="quote-line muted"><span class="calc">${groups} group${groups !== 1 ? 's' : ''} × ${hoursPerWeek} hrs/wk × ${weeks} wks</span><span class="calc">${totalHours} group-hours</span></div>`);
+    upliftLines.forEach(u => { if (u.descriptive) lines.push(`<div class="quote-line uplift"><span>${u.name}</span><span class="amt"></span></div>`); else lines.push(`<div class="quote-line uplift"><span>${u.name}</span><span class="amt">£${u.amount.toLocaleString('en-GB', {maximumFractionDigits: 0})}</span></div>`); });
+    lines.push(`<div class="quote-line"><span>Teaching fees</span><span class="amt">£${teachingFees.toLocaleString('en-GB', {maximumFractionDigits: 0})}</span></div>`);
+  }
+  let addonTotal = 0;
+  state.addons.forEach(id => {
+    const a = ADDONS[id]; const lineTotal = calcAddonTotal(id); addonTotal += lineTotal;
+    lines.push(`<div class="quote-line"><span>${a.name}</span><span class="amt">£${lineTotal.toLocaleString('en-GB', {maximumFractionDigits: 0})}</span></div>`);
+  });
+  const subtotal = teachingFees + addonTotal;
+  const vat = subtotal * 0.20;
+  const total = subtotal + vat;
+  document.getElementById('q-lines').innerHTML = lines.join('');
+  document.getElementById('q-subtotal').textContent = '£' + subtotal.toLocaleString('en-GB', {maximumFractionDigits: 0});
+  document.getElementById('q-vat').textContent = '£' + vat.toLocaleString('en-GB', {maximumFractionDigits: 0});
+  document.getElementById('q-total').textContent = '£' + total.toLocaleString('en-GB', {maximumFractionDigits: 0});
+  const saving = document.getElementById('q-saving');
+  if (state.tier !== 'payg') {
+    let paygTeaching;
+    if (p.pricingModel === 'per-week-per-student') {
+      const pkg = p.packages.find(pk => pk.id === state.vol.pkg);
+      const elecHours = state.vol.electives || 0;
+      paygTeaching = state.vol.students * (pkg.payg + elecHours * ELECTIVE_RATE) * weeks;
+    } else {
+      let paygRate = TIER_RATES.payg;
+      computeUplifts().forEach(u => { if (u.type === 'rate_pct') paygRate *= (1 + u.pct); });
+      paygTeaching = totalHours * paygRate + flatUplifts;
+    }
+    const paygSubtotal = paygTeaching + addonTotal;
+    const savedAmount = paygSubtotal - subtotal;
+    const pct = paygSubtotal > 0 ? ((savedAmount / paygSubtotal) * 100).toFixed(0) : 0;
+    if (savedAmount > 0) { saving.innerHTML = `You save <strong>£${savedAmount.toLocaleString('en-GB', {maximumFractionDigits: 0})}</strong> (${pct}%) versus pay-as-you-go.`; saving.classList.add('show'); } else saving.classList.remove('show');
+  } else saving.classList.remove('show');
+  const cta = document.getElementById('q-cta');
+  const note = document.getElementById('q-note');
+  const noteLabel = document.getElementById('q-note-label');
+  const noteBody = document.getElementById('q-note-body');
+  const ackBlock = document.getElementById('payg-ack');
+  const ackCheck = document.getElementById('payg-ack-check');
+  const enterprise = shouldRouteToEnterprise();
+  const showPaygAck = !enterprise && state.product === 'A' && state.tier === 'payg';
+  if (showPaygAck) {
+    ackBlock.classList.add('show'); ackCheck.checked = state.paygAck;
+    ackCheck.onchange = () => { state.paygAck = ackCheck.checked; renderQuote(); };
+  } else { ackBlock.classList.remove('show'); }
+  if (enterprise) {
+    cta.textContent = 'Request enterprise quote'; cta.classList.add('enterprise'); cta.disabled = false;
+    note.classList.add('show'); cta.onclick = openModal;
+    if (state.product === 'A' && state.vol.students > PRODUCTS.A.enterpriseStudentThreshold && state.tier !== 'yearly') {
+      noteLabel.textContent = 'Enterprise · 4+ students';
+      noteBody.textContent = 'Academy placements for more than 3 students are managed under a Strategic Service Contract with a named account manager. Submitting this routes to Sales within one working day.';
+    } else {
+      noteLabel.textContent = 'Yearly · enterprise';
+      noteBody.textContent = 'Yearly is contracted under a Strategic Service Contract with a named account manager. Submitting this routes to Sales within one working day.';
+    }
+  } else {
+    cta.textContent = 'Add to request'; cta.classList.remove('enterprise');
+    cta.disabled = showPaygAck && !state.paygAck;
+    note.classList.remove('show'); cta.onclick = submitTransactional;
+  }
+}
+function submitTransactional() {
+  const ref = 'PR-REQ-' + Math.floor(20000 + Math.random() * 9999);
+  document.getElementById('done-title').textContent = 'Service request received';
+  document.getElementById('done-body').textContent = 'Your request has been routed to our admissions team. We will confirm timing and onboarding within one working day. A copy of the quote sheet has been emailed to the programme contact.';
+  document.getElementById('done-ref').textContent = ref;
+  go('done');
+}
+function openModal() {
+  const p = PRODUCTS[state.product];
+  const isAcademyVolume = state.product === 'A' && state.vol.students > PRODUCTS.A.enterpriseStudentThreshold && state.tier !== 'yearly';
+  document.getElementById('m-title').textContent = isAcademyVolume ? `Academy at scale: ${p.quoteName}` : `Yearly commitment for ${p.quoteName}`;
+  document.getElementById('m-eyebrow').textContent = isAcademyVolume ? 'Enterprise · 4+ students' : 'Yearly · enterprise';
+  const body = document.getElementById('m-body');
+  if (isAcademyVolume) body.innerHTML = `<p>Academy placements for more than 3 students need an enterprise conversation. We will pair you with an account manager who handles the placement plan, cohort allocation, and any commissioning paperwork.</p><p>Give us a few details and someone will come back to you within one working day.</p>`;
+  else body.innerHTML = `<p>Yearly is our deepest commitment tier. The rate is materially lower than PAYG and Termly in exchange for a one-year commitment, named account management, and a Strategic Service Contract.</p><p>Give us a few details and an account manager will come back to you within one working day.</p>`;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+function submitEnterprise() {
+  closeModal();
+  const ref = 'PR-ENT-' + Math.floor(80000 + Math.random() * 9999);
+  document.getElementById('done-title').textContent = 'Enterprise request received';
+  document.getElementById('done-body').textContent = 'Your enterprise request has been routed to a named account manager. You will hear from them within one working day. Enterprise commitments are contracted under a Strategic Service Contract, which we will draft once the brief is confirmed.';
+  document.getElementById('done-ref').textContent = ref;
+  go('done');
+}
+document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => go(el.dataset.go, el.dataset.product)));
+document.getElementById('talk-link').addEventListener('click', () => alert('In production this opens a captured call-back form or Calendly. Prototype placeholder.'));
+renderCrumb();
+</script>
+</body>
+</html>
